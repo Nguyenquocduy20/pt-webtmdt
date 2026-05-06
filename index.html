@@ -119,7 +119,9 @@ button:hover {
 <div class="g_id_signin login-box"></div>
 
 <br>
-<button onclick="logout()">Đăng xuất</button>
+<button id="logoutBtn" onclick="logout()" style="display:none;">
+    Đăng xuất
+</button>
 
 <hr>
 
@@ -138,7 +140,7 @@ function handleCredentialResponse(response) {
 
     document.getElementById("user-info").innerHTML =
         "👋 " + user.name;
-
+document.getElementById("logoutBtn").style.display = "block";
     localStorage.setItem("user", JSON.stringify(user));
 
     renderProducts();
@@ -160,7 +162,14 @@ function logout() {
     user = null;
     localStorage.removeItem("user");
 
+    if (window.google && google.accounts) {
+        google.accounts.id.disableAutoSelect();
+    }
+
     document.getElementById("user-info").innerText = "Chưa đăng nhập";
+
+    document.getElementById("logoutBtn").style.display = "none";
+
     renderProducts();
 }
 
