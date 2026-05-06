@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Shop Sinh Viên</title>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #f5f5f5;
+}
+
+/* HEADER */
+.header {
+    background: #ee4d2d;
+    color: white;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.user {
+    font-size: 14px;
+}
+
+/* CONTAINER */
+.container {
+    padding: 20px 40px;
+}
+
+/* GRID */
+.products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+/* CARD */
+.card {
+    background: white;
+    border-radius: 10px;
+    padding: 10px;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.card h3 {
+    font-size: 16px;
+    margin: 10px 0;
+}
+
+.price {
+    color: #ee4d2d;
+    font-weight: bold;
+}
+
+button {
+    background: #ee4d2d;
+    color: white;
+    border: none;
+    padding: 8px;
+    width: 100%;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+.login-box {
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <div class="logo">🛒 Shop Thuong Mai Dien Tu</div>
+    <div class="user" id="user-info">Chưa đăng nhập</div>
+</div>
+
+<div class="container">
+
+ <p><strong>Thành viên tham gia:</strong> 
+    <p>Nguyễn Quóc Duy,MSSV:DH52200573</p>
+          <p> Phạm Minh Mẫn ,MSSV:DH52201046</p>
+             <p> Phan Thanh Tình ,MSSV:DH52201577</p>
+                <p> Nguyễn Hữu Ngân ,MSSV:DH52003421</p>
+                   <p> Nguyễn Chí Thông ,MSSV:DH52201515</p>
+<!-- GOOGLE LOGIN -->
+<div id="g_id_onload"
+     data-client_id="1009274066973-n16odtmp9aqgt1rgqoiq8k19vhd131tu.apps.googleusercontent.com"
+     data-callback="handleCredentialResponse">
+</div>
+
+<div class="g_id_signin login-box"></div>
+
+<br>
+<button onclick="logout()">Đăng xuất</button>
+
+<hr>
+
+<h2>🔥 Sản phẩm nổi bật</h2>
+<div class="products" id="product-list"></div>
+
+</div>
+
+<script>
+let user = null;
+
+// ================= LOGIN =================
+function handleCredentialResponse(response) {
+    const data = parseJwt(response.credential);
+    user = data;
+
+    document.getElementById("user-info").innerHTML =
+        "👋 " + user.name;
+
+    localStorage.setItem("user", JSON.stringify(user));
+
+    renderProducts();
+}
+
+// decode JWT
+function parseJwt(token) {
+    let base64Url = token.split('.')[1];
+    let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    let jsonPayload = decodeURIComponent(atob(base64).split('').map(c =>
+        '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+    ).join(''));
+
+    return JSON.parse(jsonPayload);
+}
+
+// ================= LOGOUT =================
+function logout() {
+    user = null;
+    localStorage.removeItem("user");
+
+    document.getElementById("user-info").innerText = "Chưa đăng nhập";
+    renderProducts();
+}
+
+// ================= FETCH API =================
+async function fetchProducts() {
+    try {
+        // 👉 DÁN LINK MOCKAPI CỦA BẠN Ở ĐÂY
+        const res = await fetch("https://69fb047988a7af0ecca84069.mockapi.io/products");
+        const data = await res.json();
+        return data;
+    } catch (e) {
+        console.log("Lỗi API", e);
+        return [];
+    }
+}
+
+// ================= RENDER =================
+async function renderProducts() {
+    const products = await fetchProducts();
+
+    let html = "";
+
+    products.forEach(p => {
+        html += `
+        <div class="card">
+            <img src="${p.image}" />
+            <h3>${p.name}</h3>
+            <p class="price">${p.price}k</p>
+
+            ${
+                user
+                ? '<button onclick="alert(\'Đã thêm (demo)\')">🛒 Thêm vào giỏ</button>'
+                : '<p style="color:red">🔒 Đăng nhập để mua</p>'
+            }
+        </div>
+        `;
+    });
+
+    document.getElementById("product-list").innerHTML = html;
+}
+
+// ================= LOAD =================
+window.onload = function () {
+    const savedUser = localStorage.getItem("user");
+
+    if (savedUser) {
+        user = JSON.parse(savedUser);
+        document.getElementById("user-info").innerHTML =
+            "👋 " + user.name;
+    }
+
+    renderProducts();
+}
+</script>
+
+</body>
+</html>
