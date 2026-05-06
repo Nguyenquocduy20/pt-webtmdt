@@ -217,8 +217,13 @@ window.onload = function () {
 
     if (savedUser) {
         user = JSON.parse(savedUser);
+
         document.getElementById("user-info").innerHTML =
             "👋 " + user.name;
+    } else {
+        user = null;
+        document.getElementById("user-info").innerText =
+            "Chưa đăng nhập";
     }
 
     renderProducts();
